@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Screen &amp; Window Mirror</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --surface: #282828;
+      --surface-hover: #323232;
+      --border: #3a3a3a;
+      --text: #e6e6e6;
+      --muted: #9a9a9a;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 8px 12px 18px;
+      user-select: none;
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .badge.paused {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warn);
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .row:last-child { margin-bottom: 0; }
+
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: #1a1a1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #1a1a1a;
+      padding: 1px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    button:hover {
+      background: #3d3d3d;
+      border-color: #555;
+    }
+
+    button.primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #1a1a1a;
+      padding: 3px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .segmented button {
+      background: transparent;
+      border: none;
+      padding: 5px 6px;
+      font-size: 11px;
+      color: var(--muted);
+      border-radius: 3px;
+    }
+
+    .segmented button.active {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .presets button {
+      padding: 4px 2px;
+      font-size: 11px;
+    }
+
+    .presets button.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+    }
+
+    .grid-preview-wrap {
+      margin-top: 8px;
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .grid-preview {
+      display: inline-grid;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .grid-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: #2b2b2b;
+      border: 1px solid #444;
+      color: #888;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .grid-cell:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .grid-cell.selected {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .inline-val {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      list-style: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Connected Grid Status -->
+  <div class="section">
+    <div class="section-title">
+      <span>Auto-Connected Grid</span>
+      <span id="statusBadge" class="badge">Active</span>
+    </div>
+    <div class="row" style="margin-bottom:4px;">
+      <div style="flex:1;background:#1a1a1a;border:1px solid var(--border);border-radius:4px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--muted);">Detected Grid</span>
+        <b id="gridSummary" style="color:var(--accent);">1×1 (1 tile)</b>
+      </div>
+    </div>
+    <div class="hint" id="gridSummaryHint">
+      Settings are saved <b>per tile</b>. Adjacent tiles set to the same screen or window automatically connect into one grid!
+    </div>
+  </div>
+
+  <!-- Source -->
+  <div class="section">
+    <div class="section-title">
+      <span>Source</span>
+      <button id="btnRefresh" style="padding:2px 7px;font-size:10px;">↻ Refresh</button>
+    </div>
+
+    <div class="field">
+      <div class="segmented">
+        <button id="tabScreen" class="active" data-source="screen">Screen</button>
+        <button id="tabWindow" data-source="window">Program / Window</button>
+      </div>
+    </div>
+
+    <div id="screenPicker" class="field">
+      <label class="field-label">Select Monitor</label>
+      <select id="screenSelect"></select>
+    </div>
+
+    <div id="windowPicker" class="field hidden">
+      <label class="field-label">Select Program / Window</label>
+      <select id="windowSelect"></select>
+      <div class="hint" id="windowMeta"></div>
+    </div>
+
+    <div class="field" style="margin-top:8px;">
+      <label class="checkbox-row">
+        <input type="checkbox" id="showCursor" checked>
+        <span>Show mouse cursor</span>
+      </label>
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <button id="btnFocus" style="flex:1;">Focus Window</button>
+      <button id="btnPause" style="flex:1;">Pause</button>
+    </div>
+  </div>
+
+  <!-- Grid / Layout -->
+  <div class="section">
+    <div class="section-title">
+      <span>Grid &amp; Position</span>
+      <span id="coordBadge" class="badge">Key (0, 0)</span>
+    </div>
+
+    <div class="field">
+      <div class="segmented">
+        <button id="modeAuto" class="active">Auto</button>
+        <button id="modeManual">Manual</button>
+      </div>
+    </div>
+
+    <div id="autoHint" class="hint">
+      Just place multiple <b>Mirror Tile</b> keys with the same group next to each other (2×2, 3×3, 3×4, 5×3, etc.). The grid is detected automatically from their key positions!
+    </div>
+
+    <div id="manualControls" class="hidden">
+      <label class="field-label">Quick Grid Presets</label>
+      <div class="presets" id="presetButtons">
+        <button data-c="1" data-r="1">1×1</button>
+        <button data-c="2" data-r="2">2×2</button>
+        <button data-c="3" data-r="2">3×2</button>
+        <button data-c="3" data-r="3">3×3</button>
+        <button data-c="3" data-r="4">3×4</button>
+        <button data-c="4" data-r="3">4×3</button>
+        <button data-c="5" data-r="3">5×3</button>
+        <button data-c="7" data-r="4">7×4</button>
+      </div>
+
+      <div class="row">
+        <div style="flex:1;">
+          <label class="field-label">Columns (Width)</label>
+          <input type="number" id="gridCols" min="1" max="16" value="2">
+        </div>
+        <div style="flex:1;">
+          <label class="field-label">Rows (Height)</label>
+          <input type="number" id="gridRows" min="1" max="16" value="2">
+        </div>
+      </div>
+
+      <div class="grid-preview-wrap">
+        <div class="field-label" style="margin-bottom:6px;">Click this key's position</div>
+        <div id="gridPreview" class="grid-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scaling -->
+  <div class="section">
+    <div class="section-title"><span>Scaling Mode</span></div>
+    <div class="field">
+      <div class="segmented three">
+        <button id="fitFit" class="active" data-fit="fit">Fit</button>
+        <button id="fitStretch" data-fit="stretch">Stretch</button>
+        <button id="fitFill" data-fit="fill">Fill</button>
+      </div>
+      <div class="hint" id="fitHint">
+        Preserves aspect ratio (entire source visible, may add bars).
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance & Action -->
+  <div class="section">
+    <div class="section-title"><span>Performance &amp; Key Press</span></div>
+    <div class="row">
+      <div style="flex:1;">
+        <label class="field-label">Frame Rate (FPS)</label>
+        <select id="fpsSelect">
+          <option value="1">1 FPS (very low CPU)</option>
+          <option value="2">2 FPS</option>
+          <option value="5">5 FPS</option>
+          <option value="10" selected>10 FPS (recommended)</option>
+          <option value="15">15 FPS</option>
+          <option value="20">20 FPS</option>
+          <option value="30">30 FPS (smooth)</option>
+        </select>
+      </div>
+      <div style="flex:1;">
+        <label class="field-label">On Key Press</label>
+        <select id="keyAction">
+          <option value="focus">Focus window</option>
+          <option value="togglePause">Toggle pause</option>
+          <option value="none">Do nothing</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">JPEG Quality</label>
+      <div class="row">
+        <input type="range" id="qualityRange" min="30" max="100" value="82">
+        <span id="qualityVal" class="inline-val">82%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced -->
+  <div class="section">
+    <details>
+      <summary>▸ Advanced Options</summary>
+      <div class="row">
+        <div style="flex:1;">
+          <label class="field-label">Tile Size</label>
+          <select id="tileSize">
+            <option value="144">144×144 (HD)</option>
+            <option value="96">96×96</option>
+            <option value="72">72×72 (Classic)</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label class="field-label">Bezel Gap (px)</label>
+          <input type="number" id="bezelGap" min="0" max="60" value="0">
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:1;">
+          <label class="field-label">Rotation</label>
+          <select id="rotation">
+            <option value="0">0°</option>
+            <option value="90">90°</option>
+            <option value="180">180°</option>
+            <option value="270">270°</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Background</label>
+          <input type="color" id="bgColor" value="#000000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="checkbox-row">
+          <input type="checkbox" id="mirrorX">
+          <span>Flip horizontally</span>
+        </label>
+      </div>
+
+      <div class="field" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+        <label class="field-label">Grid Connection Mode</label>
+        <select id="groupMode">
+          <option value="auto">Auto (adjacent tiles with same source)</option>
+          <option value="manual">Manual Group Name</option>
+        </select>
+      </div>
+
+      <div id="manualGroupWrap" class="field hidden">
+        <label class="field-label">Manual Group Name</label>
+        <input type="text" id="groupId" list="groupList" value="default" placeholder="e.g. monitor1, monitor2, discord">
+        <datalist id="groupList"></datalist>
+      </div>
+    </details>
+  </div>
+
+  <!-- Extended Display Helper -->
+  <div class="section">
+    <details>
+      <summary>▸ Extended Display (Virtual Monitor)</summary>
+      <div class="hint" style="margin-top:0;margin-bottom:8px;">
+        To use this grid (<b id="extGridLabel">2×2</b>) as a real second monitor, install a signed Windows Virtual Display Driver (e.g. <i>Virtual Display Driver / VDD</i>) and add a matching resolution:
+      </div>
+      <div class="row">
+        <div style="flex:1;background:#1a1a1a;border:1px solid var(--border);border-radius:4px;padding:6px 8px;">
+          <div style="font-size:10px;color:var(--muted);">1× Native</div>
+          <div id="extRes1x" style="font-weight:700;color:var(--text);">288×288</div>
+        </div>
+        <div style="flex:1;background:#1a1a1a;border:1px solid var(--border);border-radius:4px;padding:6px 8px;">
+          <div style="font-size:10px;color:var(--muted);">2× Crisp UI</div>
+          <div id="extRes2x" style="font-weight:700;color:var(--accent);">576×576</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnCopyExtRes" style="flex:1;">Copy VDD Resolution</button>
+      </div>
+      <div class="hint" id="extCopyHint">
+        Then select the virtual monitor under <b>Source → Screen</b> and set Scaling to <b>Stretch</b> or <b>Fit</b>.
+      </div>
+    </details>
+  </div>
+
+  <script>
+    let websocket = null;
+    let uuid = null;
+    let actionInfo = null;
+    let currentSettings = {
+      groupMode: "auto",
+      groupId: "default",
+      autoPosition: true,
+      gridCols: 2,
+      gridRows: 2,
+      tileCol: 0,
+      tileRow: 0,
+      sourceType: "screen",
+      screenName: "",
+      windowHandle: "",
+      windowTitle: "",
+      windowProcess: "",
+      fitMode: "fit",
+      fps: 10,
+      quality: 82,
+      tileSize: 144,
+      bezelGap: 0,
+      backgroundColor: "#000000",
+      keyAction: "focus",
+      mirrorX: false,
+      rotation: 0,
+      showCursor: true
+    };
+    let currentScreens = [];
+    let currentWindows = [];
+    let isPaused = false;
+    let suppressSave = false;
+    let effectiveCols = 2;
+    let effectiveRows = 2;
+
+    const el = (id) => document.getElementById(id);
+
+    function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+      uuid = inUUID;
+      actionInfo = JSON.parse(inActionInfo || "{}");
+      const coords = actionInfo?.payload?.coordinates;
+      if (coords) {
+        el("coordBadge").textContent = `Key (${coords.column}, ${coords.row})`;
+      }
+
+      if (actionInfo?.payload?.settings) {
+        Object.assign(currentSettings, actionInfo.payload.settings);
+      }
+
+      websocket = new WebSocket(`ws://127.0.0.1:${inPort}`);
+      websocket.onopen = () => {
+        websocket.send(JSON.stringify({ event: inRegisterEvent, uuid }));
+        sendToPlugin({ action: "getSources" });
+        applySettingsToUi();
+      };
+
+      websocket.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (msg.event === "sendToPropertyInspector" && msg.payload?.type === "sources") {
+          handleSourcesPayload(msg.payload);
+        } else if (msg.event === "didReceiveSettings" && msg.payload?.settings) {
+          Object.assign(currentSettings, msg.payload.settings);
+          applySettingsToUi();
+        }
+      };
+    }
+
+    function sendToPlugin(payload) {
+      if (!websocket || websocket.readyState !== 1) return;
+      websocket.send(JSON.stringify({
+        action: actionInfo?.action,
+        event: "sendToPlugin",
+        context: uuid,
+        payload
+      }));
+    }
+
+    function saveTileSettings() {
+      if (suppressSave) return;
+      if (websocket && websocket.readyState === 1) {
+        websocket.send(JSON.stringify({
+          event: "setSettings",
+          context: uuid,
+          payload: currentSettings
+        }));
+      }
+      sendToPlugin({
+        action: "updateTileSettings",
+        settings: currentSettings
+      });
+    }
+
+    function saveGroupConfig() {
+      saveTileSettings();
+    }
+
+    function handleSourcesPayload(p) {
+      suppressSave = true;
+      try {
+        currentScreens = p.screens || [];
+        currentWindows = p.windows || [];
+        isPaused = !!p.isPaused;
+
+        if (p.settings) {
+          Object.assign(currentSettings, p.settings);
+        }
+        if (p.tileLayout) {
+          effectiveCols = p.tileLayout.effectiveCols || currentSettings.gridCols || 1;
+          effectiveRows = p.tileLayout.effectiveRows || currentSettings.gridRows || 1;
+          el("coordBadge").textContent = `Key (${p.tileLayout.deviceCol}, ${p.tileLayout.deviceRow})`;
+        }
+
+        const count = p.tileCount ?? 1;
+        const gLabel = p.gridLabel || `${effectiveCols}×${effectiveRows}`;
+        el("gridSummary").textContent = `${gLabel} (${count} tile${count === 1 ? "" : "s"})`;
+
+        const dl = el("groupList");
+        dl.innerHTML = "";
+        (p.manualGroups || []).forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          dl.appendChild(opt);
+        });
+
+        populateScreens();
+        populateWindows();
+        applySettingsToUi();
+      } finally {
+        suppressSave = false;
+      }
+    }
+
+    function populateScreens() {
+      const sel = el("screenSelect");
+      sel.innerHTML = "";
+      if (currentScreens.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No screen found";
+        sel.appendChild(opt);
+        return;
+      }
+      currentScreens.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.deviceName;
+        opt.textContent = s.label;
+        sel.appendChild(opt);
+      });
+      if (currentSettings.screenName && currentScreens.some(s => s.deviceName === currentSettings.screenName)) {
+        sel.value = currentSettings.screenName;
+      } else {
+        sel.selectedIndex = 0;
+        currentSettings.screenName = sel.value;
+      }
+    }
+
+    function populateWindows() {
+      const sel = el("windowSelect");
+      sel.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "— Select program / window —";
+      sel.appendChild(placeholder);
+
+      let matchedValue = "";
+      currentWindows.forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w.handle;
+        const sizeInfo = w.minimized ? " [minimized]" : ` (${w.width}×${w.height})`;
+        opt.textContent = `${w.process} — ${w.title}${sizeInfo}`;
+        opt.dataset.process = w.process;
+        opt.dataset.title = w.title;
+        sel.appendChild(opt);
+
+        if (currentSettings.windowHandle && w.handle === currentSettings.windowHandle) {
+          matchedValue = w.handle;
+        } else if (!matchedValue && currentSettings.windowProcess &&
+                   w.process.toLowerCase() === currentSettings.windowProcess.toLowerCase() &&
+                   currentSettings.windowTitle &&
+                   w.title.toLowerCase().includes(currentSettings.windowTitle.toLowerCase())) {
+          matchedValue = w.handle;
+        }
+      });
+
+      sel.value = matchedValue;
+      updateWindowMeta();
+    }
+
+    function updateWindowMeta() {
+      const meta = el("windowMeta");
+      if (currentSettings.windowProcess || currentSettings.windowTitle) {
+        meta.textContent = `Saved: ${currentSettings.windowProcess || "?"} — ${currentSettings.windowTitle || "?"}`;
+      } else {
+        meta.textContent = "";
+      }
+    }
+
+    function applySettingsToUi() {
+      const gMode = currentSettings.groupMode === "manual" ? "manual" : "auto";
+      el("groupMode").value = gMode;
+      el("manualGroupWrap").classList.toggle("hidden", gMode !== "manual");
+      el("groupId").value = currentSettings.groupId || "default";
+      el("gridSummaryHint").innerHTML = gMode === "manual"
+        ? "Connected manually via group name <b>" + (currentSettings.groupId || "default") + "</b>."
+        : "Settings are saved <b>per tile</b>. Adjacent tiles set to the same screen or window automatically connect into one grid!";
+
+      const isWin = currentSettings.sourceType === "window";
+      el("tabScreen").classList.toggle("active", !isWin);
+      el("tabWindow").classList.toggle("active", isWin);
+      el("screenPicker").classList.toggle("hidden", isWin);
+      el("windowPicker").classList.toggle("hidden", !isWin);
+      el("btnFocus").classList.toggle("hidden", !isWin);
+
+      el("statusBadge").textContent = isPaused ? "Paused" : "Active";
+      el("statusBadge").classList.toggle("paused", isPaused);
+      el("btnPause").textContent = isPaused ? "Resume" : "Pause";
+
+      const isAuto = !!currentSettings.autoPosition;
+      el("modeAuto").classList.toggle("active", isAuto);
+      el("modeManual").classList.toggle("active", !isAuto);
+      el("autoHint").classList.toggle("hidden", !isAuto);
+      el("manualControls").classList.toggle("hidden", isAuto);
+
+      el("gridCols").value = currentSettings.gridCols || 2;
+      el("gridRows").value = currentSettings.gridRows || 2;
+      renderGridPreview();
+
+      const fit = currentSettings.fitMode || "fit";
+      el("fitFit").classList.toggle("active", fit === "fit");
+      el("fitStretch").classList.toggle("active", fit === "stretch");
+      el("fitFill").classList.toggle("active", fit === "fill");
+      const hints = {
+        fit: "Preserves aspect ratio (entire source visible, may add bars).",
+        stretch: "Stretches the image to fill the entire grid exactly.",
+        fill: "Fills the grid without bars (edges are cropped evenly)."
+      };
+      el("fitHint").textContent = hints[fit] || hints.fit;
+
+      el("fpsSelect").value = String(currentSettings.fps || 10);
+      el("qualityRange").value = String(currentSettings.quality || 82);
+      el("qualityVal").textContent = `${currentSettings.quality || 82}%`;
+      el("keyAction").value = currentSettings.keyAction || "focus";
+      el("tileSize").value = String(currentSettings.tileSize || 144);
+      el("bezelGap").value = String(currentSettings.bezelGap || 0);
+      el("rotation").value = String(currentSettings.rotation || 0);
+      el("bgColor").value = currentSettings.backgroundColor || "#000000";
+      el("mirrorX").checked = !!currentSettings.mirrorX;
+      el("showCursor").checked = currentSettings.showCursor !== false;
+      updateExtendedDisplayHelper();
+    }
+
+    function updateExtendedDisplayHelper() {
+      const cols = currentSettings.autoPosition
+        ? Math.max(1, Number(effectiveCols) || 1)
+        : Math.max(1, Math.min(16, Number(currentSettings.gridCols) || 2));
+      const rows = currentSettings.autoPosition
+        ? Math.max(1, Number(effectiveRows) || 1)
+        : Math.max(1, Math.min(16, Number(currentSettings.gridRows) || 2));
+      const tile = Number(currentSettings.tileSize) || 144;
+      const w1 = cols * tile;
+      const h1 = rows * tile;
+      const w2 = w1 * 2;
+      const h2 = h1 * 2;
+      el("extGridLabel").textContent = `${cols}×${rows}`;
+      el("extRes1x").textContent = `${w1}×${h1}`;
+      el("extRes2x").textContent = `${w2}×${h2}`;
+    }
+
+    function renderGridPreview() {
+      const cols = Math.max(1, Math.min(16, Number(currentSettings.gridCols) || 2));
+      const rows = Math.max(1, Math.min(16, Number(currentSettings.gridRows) || 2));
+      const selCol = Math.max(0, Math.min(cols - 1, Number(currentSettings.tileCol) || 0));
+      const selRow = Math.max(0, Math.min(rows - 1, Number(currentSettings.tileRow) || 0));
+      currentSettings.tileCol = selCol;
+      currentSettings.tileRow = selRow;
+
+      document.querySelectorAll("#presetButtons button").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.c) === cols && Number(btn.dataset.r) === rows);
+      });
+
+      const container = el("gridPreview");
+      container.innerHTML = "";
+      const cellSize = cols > 6 || rows > 6 ? 18 : cols > 4 ? 22 : 28;
+      container.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement("div");
+          cell.className = "grid-cell" + (c === selCol && r === selRow ? " selected" : "");
+          cell.style.width = `${cellSize}px`;
+          cell.style.height = `${cellSize}px`;
+          cell.textContent = `${c + 1},${r + 1}`;
+          cell.addEventListener("click", () => {
+            currentSettings.tileCol = c;
+            currentSettings.tileRow = r;
+            renderGridPreview();
+            sendLayoutUpdate();
+          });
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    function sendLayoutUpdate() {
+      saveTileSettings();
+    }
+
+    // Event bindings
+    el("btnRefresh").addEventListener("click", () => sendToPlugin({ action: "getSources" }));
+
+    el("groupMode").addEventListener("change", (e) => {
+      currentSettings.groupMode = e.target.value;
+      applySettingsToUi();
+      saveTileSettings();
+    });
+
+    el("groupId").addEventListener("change", (e) => {
+      currentSettings.groupId = e.target.value.trim() || "default";
+      applySettingsToUi();
+      saveTileSettings();
+    });
+
+    el("tabScreen").addEventListener("click", () => {
+      currentSettings.sourceType = "screen";
+      applySettingsToUi();
+      saveGroupConfig();
+    });
+
+    el("tabWindow").addEventListener("click", () => {
+      currentSettings.sourceType = "window";
+      applySettingsToUi();
+      sendToPlugin({ action: "getSources" });
+      saveGroupConfig();
+    });
+
+    el("screenSelect").addEventListener("change", (e) => {
+      currentSettings.screenName = e.target.value;
+      saveGroupConfig();
+    });
+
+    el("windowSelect").addEventListener("change", (e) => {
+      const opt = e.target.selectedOptions[0];
+      currentSettings.windowHandle = e.target.value;
+      currentSettings.windowProcess = opt?.dataset?.process || "";
+      currentSettings.windowTitle = opt?.dataset?.title || "";
+      updateWindowMeta();
+      saveGroupConfig();
+    });
+
+    el("btnFocus").addEventListener("click", () => {
+      sendToPlugin({ action: "focusWindow" });
+    });
+
+    el("btnPause").addEventListener("click", () => {
+      sendToPlugin({ action: "togglePause" });
+    });
+
+    el("modeAuto").addEventListener("click", () => {
+      currentSettings.autoPosition = true;
+      applySettingsToUi();
+      sendLayoutUpdate();
+    });
+
+    el("modeManual").addEventListener("click", () => {
+      currentSettings.autoPosition = false;
+      applySettingsToUi();
+      sendLayoutUpdate();
+    });
+
+    document.querySelectorAll("#presetButtons button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentSettings.gridCols = Number(btn.dataset.c);
+        currentSettings.gridRows = Number(btn.dataset.r);
+        currentSettings.tileCol = Math.min(currentSettings.tileCol, currentSettings.gridCols - 1);
+        currentSettings.tileRow = Math.min(currentSettings.tileRow, currentSettings.gridRows - 1);
+        el("gridCols").value = currentSettings.gridCols;
+        el("gridRows").value = currentSettings.gridRows;
+        renderGridPreview();
+        updateExtendedDisplayHelper();
+        sendLayoutUpdate();
+      });
+    });
+
+    el("gridCols").addEventListener("change", (e) => {
+      currentSettings.gridCols = Math.max(1, Math.min(16, Number(e.target.value) || 2));
+      renderGridPreview();
+      updateExtendedDisplayHelper();
+      sendLayoutUpdate();
+    });
+
+    el("gridRows").addEventListener("change", (e) => {
+      currentSettings.gridRows = Math.max(1, Math.min(16, Number(e.target.value) || 2));
+      renderGridPreview();
+      updateExtendedDisplayHelper();
+      sendLayoutUpdate();
+    });
+
+    document.querySelectorAll("[data-fit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentSettings.fitMode = btn.dataset.fit;
+        applySettingsToUi();
+        saveGroupConfig();
+      });
+    });
+
+    el("fpsSelect").addEventListener("change", (e) => {
+      currentSettings.fps = Number(e.target.value) || 10;
+      saveGroupConfig();
+    });
+
+    el("qualityRange").addEventListener("input", (e) => {
+      el("qualityVal").textContent = `${e.target.value}%`;
+    });
+
+    el("qualityRange").addEventListener("change", (e) => {
+      currentSettings.quality = Number(e.target.value) || 82;
+      saveGroupConfig();
+    });
+
+    el("keyAction").addEventListener("change", (e) => {
+      currentSettings.keyAction = e.target.value;
+      saveGroupConfig();
+    });
+
+    el("tileSize").addEventListener("change", (e) => {
+      currentSettings.tileSize = Number(e.target.value) || 144;
+      saveGroupConfig();
+    });
+
+    el("bezelGap").addEventListener("change", (e) => {
+      currentSettings.bezelGap = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+      saveGroupConfig();
+    });
+
+    el("rotation").addEventListener("change", (e) => {
+      currentSettings.rotation = Number(e.target.value) || 0;
+      saveGroupConfig();
+    });
+
+    el("bgColor").addEventListener("change", (e) => {
+      currentSettings.backgroundColor = e.target.value;
+      saveGroupConfig();
+    });
+
+    el("mirrorX").addEventListener("change", (e) => {
+      currentSettings.mirrorX = e.target.checked;
+      saveGroupConfig();
+    });
+
+    el("showCursor").addEventListener("change", (e) => {
+      currentSettings.showCursor = e.target.checked;
+      saveGroupConfig();
+    });
+
+    el("btnCopyExtRes").addEventListener("click", () => {
+      const res = el("extRes2x").textContent;
+      navigator.clipboard?.writeText(res).then(() => {
+        const hint = el("extCopyHint");
+        const prev = hint.innerHTML;
+        hint.textContent = `Copied ${res} to clipboard!`;
+        setTimeout(() => { hint.innerHTML = prev; }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>

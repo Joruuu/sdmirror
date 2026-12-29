@@ -1,0 +1,43 @@
+{
+  "SDKVersion": 2,
+  "Author": "SDMirror",
+  "Name": "SDMirror – Screen & Window Mirror",
+  "Description": "Mirror any monitor or program window across a custom Stream Deck grid (2x2, 3x3, 3x4, 7x4, and more) — or use it as an extended virtual display.",
+  "Version": "1.0.0",
+  "Category": "Screen Mirror",
+  "CategoryIcon": "images/categoryIcon",
+  "Icon": "images/pluginIcon",
+  "CodePath": "SDMirror.exe",
+  "CodePathWin": "SDMirror.exe",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Actions": [
+    {
+      "UUID": "com.sdmirror.streamdeck.tile",
+      "Name": "Mirror Tile",
+      "Tooltip": "Part of a screen or window mirror grid (auto-arranged or manual).",
+      "Icon": "images/actionIcon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/index.html",
+      "States": [
+        {
+          "Image": "images/actionKey",
+          "TitleAlignment": "middle",
+          "ShowTitle": false
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    }
+  ]
+}
