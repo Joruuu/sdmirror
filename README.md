@@ -1,4 +1,13 @@
 # sdmirror
+## Setup
+Paste the Folder **com.sdmirror.streamdeck.sdPlugin** under C:\Users\[Your User]\AppData\Roaming\Elgato\StreamDeck\Plugins or your chosen installation path
+Restart the **StreamDeck Software**
+
+### Requirements
+- Windows 10 / 11
+- Elgato Stream Deck 6.4 or newer
+- .NET 9 Desktop Runtime
+
 ## Extended Display Mode Setup (Optional — Use as a Second Monitor)
 
 Want to drag windows onto your Stream Deck like a real second monitor? Since Windows requires a signed display driver to create a virtual screen, SDMirror does not bundle a driver. Set it up in 4 quick steps:
@@ -25,7 +34,3 @@ SDMirror turns any arrangement of Stream Deck keys into a live screen or applica
 - **Key Press Actions:** Focus the mirrored window, toggle pause, or do nothing when pressing a tile.
 - **Performance & Visual Controls:** Adjustable **FPS (1–30)**, JPEG quality, tile resolution (`144×144 HD`, `96×96`, `72×72`), bezel gap compensation, rotation (`0°/90°/180°/270°`), and horizontal flip.
 
-### Requirements
-- Windows 10 / 11
-- Elgato Stream Deck 6.4 or newer
-- .NET 9 Desktop Runtime
